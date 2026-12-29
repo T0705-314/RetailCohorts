@@ -1,6 +1,6 @@
 # 顾客复购率的分母该怎么算？
 
-[在线切换观察期和市场](https://t0705-314.github.io/RetailCohorts/)　·　[核心 SQL](sql/02_windows.sql)　·　[逐月结果](results/cohorts.csv)　·　[验证记录](https://github.com/T0705-314/RetailCohorts/actions)
+[在线切换观察期和市场](https://t0705-314.github.io/RetailCohorts/)　·　[核心 SQL](sql/02_windows.sql)　·　[逐月结果](results/cohorts.csv)　·　[分步 Notebook](analysis.ipynb)　·　[验证记录](https://github.com/T0705-314/RetailCohorts/actions)
 
 一家网店要比较不同月份顾客的复购表现。11 月首次购买的人，到 12 月初还没有完整的 90 天记录。如果把所有人放进分母，得到的数字回答了另一个问题。
 
@@ -24,6 +24,10 @@
 | [数据核对](results/line_audit.csv) | 每行归入一个原因。逐项校验人数、窗口单调性、市场合计和发票内日期一致性 |
 
 原始交易只覆盖 2010-12-01 至 2011-12-09。剔除最后一个不完整交易日，以 2011-12-08 为截止日。过滤取消单、非正数量或单价、缺失顾客号及不以五位数字开头的商品码。这个商品码规则可能漏掉特殊商品。退款不追溯冲销原单，指标衡量购买行为。首次出现的顾客可能在记录开始前已经购买过。
+
+## 分步运行
+
+[analysis.ipynb](analysis.ipynb) 已附本地运行结果和参数练习。可以在 Kaggle 添加文末数据集后运行，也可以在本地先执行 `python source.py`，再用安装了 pandas 和 NumPy 的 Jupyter 打开。 笔记本使用 pandas 重新计算核心指标，便于与 SQL 结果交叉核对。
 
 ## 复现
 
