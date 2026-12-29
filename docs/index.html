@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>零售顾客复购率，到底该怎么算？ · T0705-314</title>
+<meta name="description" content="切换观察窗口和市场，用 541,909 行交易记录核对复购率的分子与分母。">
+<style>
+:root {
+  color-scheme:light; --paper:#faf9f6; --ink:#142d3b; --muted:#506776; --line:#d6dfdf;
+  --accent:#006d61; --pale:#e0f2ed; --old:#ac5429; --light:#eaf0f0; --dim:#617d92;
+  --mono:"Cascadia Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-underline-offset:.22em}
+a:hover{text-decoration-thickness:2px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #dc8e27;outline-offset:3px}
+.shell{max-width:1104px;width:calc(100% - 88px);margin:auto}
+nav,nav div,.line,.tools,.tabs,.legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{justify-content:space-between;border-bottom:1px solid var(--line);min-height:68px;font-size:14px}
+nav a{color:var(--ink);text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+.id{font:700 14px var(--mono);letter-spacing:.03em}
+.id span{color:var(--accent)}
+header{padding:38px 0 26px}
+.kicker{color:var(--accent);font:700 13px var(--mono);letter-spacing:.09em;text-transform:uppercase;margin:0 0 12px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,3.5vw,47px);line-height:1.28;letter-spacing:-.035em;font-weight:760}
+header p:last-of-type{font-size:17px;color:var(--muted);max-width:920px;margin-top:15px}
+.tools,.line{justify-content:space-between}
+.tools{padding-bottom:16px}
+.tabs{gap:2px;background:#e7edec;padding:4px;border-radius:9px}
+button{background:none;border:0;border-radius:6px;padding:6px 14px;font-size:14px;font-weight:550}
+button[aria-pressed="true"]{background:var(--ink);color:white}
+button:hover:not([aria-pressed="true"]){background:#d6e1e1}
+select{border:1px solid #bacacb;background:white;border-radius:6px;padding:6px 12px;font-size:14px;min-width:100px}
+label{font-size:14px;font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);background:var(--ink);color:white;border-radius:13px;padding:26px 6px;overflow:hidden}
+.metrics div{padding:0 26px}
+.metrics div+div{border-left:1px solid #ffffff40}
+.metrics span{color:#ccdae1;font-size:14px;display:block}
+.metrics b{display:block;font-size:clamp(29px,3.5vw,43px);letter-spacing:-.035em;line-height:1.3;margin:5px 0;font-weight:650;white-space:nowrap}
+.metrics div:first-child b{color:#80f2ce}
+.metrics small{display:block;font-size:14px;color:#ebf1f5}
+h2{font-size:23px;line-height:1.4;letter-spacing:-.03em}
+h3{font-size:17px;line-height:1.4}
+.note,.legend,figcaption,footer,section p,details p{font-size:14px;color:var(--muted)}
+section p{font-size:15px}
+section{margin-top:34px}
+section h2+p,section h3+p{margin-top:8px}
+figure{margin:0}
+.legend{gap:18px;line-height:1.5}
+.legend span:before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--sample);border-radius:3px}
+.feature{border-top:2px solid var(--ink);background:#fff;padding:23px 26px;border-bottom:1px solid var(--line)}
+.tip{background:var(--pale);padding:16px 21px;border-left:4px solid var(--accent);font-size:15px;margin-top:20px;line-height:1.8}
+.fig{margin-top:16px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+td,th{border-bottom:1px solid var(--line);padding:9px 12px}
+thead th{color:var(--muted);background:var(--paper);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+tbody tr:hover{background:var(--pale)}
+td.mark{font-weight:700;color:var(--accent)}
+.scroll{overflow-x:auto;margin-top:14px}
+details{border-block:1px solid var(--line);padding:14px 0;margin:22px 0 0}
+summary{font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:38px}
+footer{border-top:1px solid var(--line);margin:38px 0 0;padding:22px 0 39px}
+footer p+p{margin-top:8px}
+strong{color:var(--ink)}
+nav .home{display:inline-flex;gap:8px;align-items:center}
+.logo{width:21px;height:21px;display:inline-block;fill:var(--accent)}
+svg{max-width:100%}
+@media(max-width:800px){
+ .shell{width:calc(100% - 40px)}
+ .metrics div{padding:0 15px}
+ .metrics small{font-size:13px}
+ nav{min-height:58px}
+ .feature{padding:18px}
+}
+@media(max-width:620px){
+ nav,nav div,.tools,.line{gap:10px}
+ .shell{width:calc(100% - 32px)}
+ .id{font-size:13px}
+ nav a,nav{font-size:13px}
+ header{padding:25px 0 20px}
+ header p:last-of-type{font-size:15px}
+ h1{font-size:29px}h2{font-size:20px}
+ .metrics{grid-template-columns:1fr 1fr;padding:16px 0;row-gap:14px}
+ .metrics div:first-child{grid-column:1/-1;border-bottom:1px solid #ffffff40;padding-bottom:14px}
+ .metrics div:nth-child(2){border:0}
+ .metrics b{font-size:26px}.metrics div:first-child b{font-size:35px}
+ .metrics span{font-size:13px}
+ .metrics div{padding:0 13px}
+ .metrics small{font-size:12px;line-height:1.55}
+ .tools{align-items:flex-start;gap:12px}
+ .tabs button{padding:5px 12px}
+ section{margin-top:24px}
+ .feature{padding:18px 12px}
+ .tip{padding:14px;font-size:14px}
+ .legend{gap:13px;font-size:13px}
+ .grid{grid-template-columns:1fr;gap:15px}
+ .scroll{font-size:13px}
+ td,th{padding:8px}
+}
+@media print{
+ body{background:white}
+ .shell{width:100%}
+ .metrics,button{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ section,.metrics,.feature{break-inside:avoid}
+ nav,.tools,details:not([open]){display:none}
+}
+.metrics em{font:500 15px "Microsoft YaHei",sans-serif;letter-spacing:0}
+.month{display:grid;grid-template-columns:90px 1fr 80px 76px;gap:12px;align-items:center;min-height:28px;font-size:14px}
+.month span,.month strong{font-variant-numeric:tabular-nums}
+.month strong,.count{text-align:right}
+.count{color:var(--muted)}
+.track{height:7px;background:#f2f5f5}
+.track+.track{margin-top:2px;height:4px}
+.track i{display:block;height:100%}
+.full{background:var(--accent)}.all{background:#8097a6}
+.empty{background:repeating-linear-gradient(120deg,#f5f6f6,#f5f6f6 3px,#dce3e5 3px,#dce3e5 5px)}
+figcaption{margin-top:16px}
+#panel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.slice{padding:14px 18px;border-top:3px solid var(--accent);background:white}
+.slice b{font-weight:650;font-size:25px;display:block}
+.slice small,.slice span{color:var(--muted);font-size:14px}
+@media(max-width:620px){
+ .month{grid-template-columns:62px 1fr 58px 44px;gap:5px;font-size:12px}
+ .metrics em{font-size:11px}
+ #panel{gap:6px}
+ .slice{padding:10px 4px}
+ .slice b{font-size:19px}.slice small,.slice span{font-size:11px}
+}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="作品导航">
+  <a class="home" href="https://t0705-314.github.io/T0705-314/"><svg aria-hidden="true" viewBox="0 0 20 20" class="logo"><path d="M0 11h5v8H0zM7 5h5v14H7zM14 0h5v19h-5z"/></svg><span class="id">T0705-314</span> 作品集</a>
+  <div><a href="https://github.com/T0705-314/RetailCohorts/tree/main/results">结果表 ↗</a><a href="https://github.com/T0705-314/RetailCohorts">源代码 ↗</a></div>
+</nav>
+<header>
+<p class="kicker">01 &nbsp;/&nbsp; Retail analytics &nbsp; + &nbsp; SQL</p>
+<h1>顾客还没来得及复购，该怎么算？</h1>
+<p>一张订单可能有多行商品，一个顾客也可能在同一天拆单。先合并到购买日，再比较不同观察时长下的复购率。</p>
+</header>
+<main>
+<div class="tools">
+ <div class="tabs" role="group" aria-label="复购观察窗口">
+  <button data-h="30" aria-pressed="false">30 天</button>
+  <button data-h="60" aria-pressed="false">60 天</button>
+  <button data-h="90" aria-pressed="true">90 天</button>
+ </div>
+ <label>首购市场　<select id="market"><option value="all">全部市场</option><option value="uk">英国</option><option value="other">英国以外</option></select></label>
+</div>
+<div class="metrics" id="summary" aria-live="polite"></div>
+<section class="feature">
+ <div class="line"><h2 id="chartTitle">按首次购买月份比较复购率</h2>
+ <div class="legend"><span style="--sample:var(--accent)">观察期完整</span><span style="--sample:#8097a6">全部顾客</span></div></div>
+ <p id="context"></p>
+ <figure>
+  <div id="chart" class="fig" role="img" aria-labelledby="chartTitle" aria-describedby="explainer"></div>
+  <figcaption id="explainer">条形从 0% 开始，满格为 100%。斜线代表该月没有顾客满观察期。星号表示仅部分顾客符合条件。</figcaption>
+ </figure>
+ <details><summary>核对每月分子与分母</summary>
+  <div class="scroll"><table><thead><tr><th>首购月</th><th>全部人数</th><th>已观察复购</th><th>满期人数</th><th>满期内复购</th><th>满期复购率</th></tr></thead><tbody id="audit"></tbody></table></div>
+ </details>
+</section>
+<div class="tip" id="takeaway"></div>
+<section>
+ <h2>用同一组顾客比较 30、60 和 90 天</h2>
+ <p id="panelText"></p>
+ <div id="panel"></div>
+ <p id="action"></p>
+</section>
+<section class="grid">
+ <div><h3>如何认定一次购买？</h3><p>以顾客和自然日作为统计单位。只保留能识别顾客、数量和单价均为正、商品码前五位为数字的非取消发票行。退款不追溯冲销原单，因此衡量的是购买行为。</p></div>
+ <div><h3>能判断获客质量吗？</h3><p>这里只知道数据中第一次出现的购买日，更早的老客也可能被纳入。月度差异还受季节、市场和样本大小影响，不能单凭这张图评价营销效果。</p></div>
+</section>
+<details><summary>查看全部市场的数据清洗记录</summary>
+<p id="grain"></p>
+<div class="scroll"><table><thead><tr><th>判定顺序</th><th>交易行数</th><th>占原表</th></tr></thead><tbody id="cleaning"></tbody></table></div>
+</details>
+</main>
+<footer>
+<p>本报告使用 <a href="https://www.kaggle.com/datasets/carrie1/ecommerce-data">Kaggle E-Commerce Data</a>。原始数据为 D. Chen（2015）的 <a href="https://doi.org/10.24432/C5BW33">Online Retail</a>，由 UCI 发布，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用。原始交易覆盖 2010 年 12 月 1 日至 2011 年 12 月 9 日，最后一天记录不完整，统计截至 12 月 8 日。</p>
+<p>公开数据练习　<a href="https://github.com/T0705-314/RetailCohorts/tree/main/sql">查看 SQL 计算过程</a>　<a href="https://t0705-314.github.io/BikeDemandLab/">下一篇　共享单车需求预测 →</a></p>
+</footer>
+</div>
+<script>
+const data = {"grain":[{"raw_lines":541909,"kept_lines":395725,"invoices":18361,"purchase_days":16643,"buyers":4333,"cutoff":"2011-12-08"}],"line_audit":[{"reason":"cancellation","line_count":9281},{"reason":"incomplete_day","line_count":1632},{"reason":"kept","line_count":395725},{"reason":"non_positive","line_count":2517},{"reason":"non_standard_sku","line_count":1542},{"reason":"unknown_customer","line_count":131212}],"cohorts":[{"segment":"all","period":"2010-12","horizon":30,"buyers":884,"observed_hits":270,"eligible":884,"hits":270,"panel":884,"panel_hits":270,"same_day_multi":79,"observed_pct":30.543,"mature_pct":30.543,"panel_pct":30.543},{"segment":"all","period":"2010-12","horizon":60,"buyers":884,"observed_hits":434,"eligible":884,"hits":434,"panel":884,"panel_hits":434,"same_day_multi":79,"observed_pct":49.095,"mature_pct":49.095,"panel_pct":49.095},{"segment":"all","period":"2010-12","horizon":90,"buyers":884,"observed_hits":511,"eligible":884,"hits":511,"panel":884,"panel_hits":511,"same_day_multi":79,"observed_pct":57.8054,"mature_pct":57.8054,"panel_pct":57.8054},{"segment":"all","period":"2011-01","horizon":30,"buyers":416,"observed_hits":73,"eligible":416,"hits":73,"panel":416,"panel_hits":73,"same_day_multi":14,"observed_pct":17.5481,"mature_pct":17.5481,"panel_pct":17.5481},{"segment":"all","period":"2011-01","horizon":60,"buyers":416,"observed_hits":144,"eligible":416,"hits":144,"panel":416,"panel_hits":144,"same_day_multi":14,"observed_pct":34.6154,"mature_pct":34.6154,"panel_pct":34.6154},{"segment":"all","period":"2011-01","horizon":90,"buyers":416,"observed_hits":196,"eligible":416,"hits":196,"panel":416,"panel_hits":196,"same_day_multi":14,"observed_pct":47.1154,"mature_pct":47.1154,"panel_pct":47.1154},{"segment":"all","period":"2011-02","horizon":30,"buyers":380,"observed_hits":51,"eligible":380,"hits":51,"panel":380,"panel_hits":51,"same_day_multi":9,"observed_pct":13.4211,"mature_pct":13.4211,"panel_pct":13.4211},{"segment":"all","period":"2011-02","horizon":60,"buyers":380,"observed_hits":112,"eligible":380,"hits":112,"panel":380,"panel_hits":112,"same_day_multi":9,"observed_pct":29.4737,"mature_pct":29.4737,"panel_pct":29.4737},{"segment":"all","period":"2011-02","horizon":90,"buyers":380,"observed_hits":163,"eligible":380,"hits":163,"panel":380,"panel_hits":163,"same_day_multi":9,"observed_pct":42.8947,"mature_pct":42.8947,"panel_pct":42.8947},{"segment":"all","period":"2011-03","horizon":30,"buyers":452,"observed_hits":55,"eligible":452,"hits":55,"panel":452,"panel_hits":55,"same_day_multi":22,"observed_pct":12.1681,"mature_pct":12.1681,"panel_pct":12.1681},{"segment":"all","period":"2011-03","horizon":60,"buyers":452,"observed_hits":112,"eligible":452,"hits":112,"panel":452,"panel_hits":112,"same_day_multi":22,"observed_pct":24.7788,"mature_pct":24.7788,"panel_pct":24.7788},{"segment":"all","period":"2011-03","horizon":90,"buyers":452,"observed_hits":174,"eligible":452,"hits":174,"panel":452,"panel_hits":174,"same_day_multi":22,"observed_pct":38.4956,"mature_pct":38.4956,"panel_pct":38.4956},{"segment":"all","period":"2011-04","horizon":30,"buyers":300,"observed_hits":43,"eligible":300,"hits":43,"panel":300,"panel_hits":43,"same_day_multi":8,"observed_pct":14.3333,"mature_pct":14.3333,"panel_pct":14.3333},{"segment":"all","period":"2011-04","horizon":60,"buyers":300,"observed_hits":101,"eligible":300,"hits":101,"panel":300,"panel_hits":101,"same_day_multi":8,"observed_pct":33.6667,"mature_pct":33.6667,"panel_pct":33.6667},{"segment":"all","period":"2011-04","horizon":90,"buyers":300,"observed_hits":120,"eligible":300,"hits":120,"panel":300,"panel_hits":120,"same_day_multi":8,"observed_pct":40.0,"mature_pct":40.0,"panel_pct":40.0},{"segment":"all","period":"2011-05","horizon":30,"buyers":284,"observed_hits":35,"eligible":284,"hits":35,"panel":284,"panel_hits":35,"same_day_multi":19,"observed_pct":12.3239,"mature_pct":12.3239,"panel_pct":12.3239},{"segment":"all","period":"2011-05","horizon":60,"buyers":284,"observed_hits":75,"eligible":284,"hits":75,"panel":284,"panel_hits":75,"same_day_multi":19,"observed_pct":26.4085,"mature_pct":26.4085,"panel_pct":26.4085},{"segment":"all","period":"2011-05","horizon":90,"buyers":284,"observed_hits":94,"eligible":284,"hits":94,"panel":284,"panel_hits":94,"same_day_multi":19,"observed_pct":33.0986,"mature_pct":33.0986,"panel_pct":33.0986},{"segment":"all","period":"2011-06","horizon":30,"buyers":242,"observed_hits":34,"eligible":242,"hits":34,"panel":242,"panel_hits":34,"same_day_multi":8,"observed_pct":14.0496,"mature_pct":14.0496,"panel_pct":14.0496},{"segment":"all","period":"2011-06","horizon":60,"buyers":242,"observed_hits":62,"eligible":242,"hits":62,"panel":242,"panel_hits":62,"same_day_multi":8,"observed_pct":25.6198,"mature_pct":25.6198,"panel_pct":25.6198},{"segment":"all","period":"2011-06","horizon":90,"buyers":242,"observed_hits":89,"eligible":242,"hits":89,"panel":242,"panel_hits":89,"same_day_multi":8,"observed_pct":36.7769,"mature_pct":36.7769,"panel_pct":36.7769},{"segment":"all","period":"2011-07","horizon":30,"buyers":187,"observed_hits":34,"eligible":187,"hits":34,"panel":187,"panel_hits":34,"same_day_multi":8,"observed_pct":18.1818,"mature_pct":18.1818,"panel_pct":18.1818},{"segment":"all","period":"2011-07","horizon":60,"buyers":187,"observed_hits":59,"eligible":187,"hits":59,"panel":187,"panel_hits":59,"same_day_multi":8,"observed_pct":31.5508,"mature_pct":31.5508,"panel_pct":31.5508},{"segment":"all","period":"2011-07","horizon":90,"buyers":187,"observed_hits":73,"eligible":187,"hits":73,"panel":187,"panel_hits":73,"same_day_multi":8,"observed_pct":39.0374,"mature_pct":39.0374,"panel_pct":39.0374},{"segment":"all","period":"2011-08","horizon":30,"buyers":169,"observed_hits":20,"eligible":169,"hits":20,"panel":169,"panel_hits":20,"same_day_multi":4,"observed_pct":11.8343,"mature_pct":11.8343,"panel_pct":11.8343},{"segment":"all","period":"2011-08","horizon":60,"buyers":169,"observed_hits":46,"eligible":169,"hits":46,"panel":169,"panel_hits":46,"same_day_multi":4,"observed_pct":27.2189,"mature_pct":27.2189,"panel_pct":27.2189},{"segment":"all","period":"2011-08","horizon":90,"buyers":169,"observed_hits":74,"eligible":169,"hits":74,"panel":169,"panel_hits":74,"same_day_multi":4,"observed_pct":43.787,"mature_pct":43.787,"panel_pct":43.787},{"segment":"all","period":"2011-09","horizon":30,"buyers":299,"observed_hits":49,"eligible":299,"hits":49,"panel":54,"panel_hits":12,"same_day_multi":6,"observed_pct":16.388,"mature_pct":16.388,"panel_pct":22.2222},{"segment":"all","period":"2011-09","horizon":60,"buyers":299,"observed_hits":115,"eligible":299,"hits":115,"panel":54,"panel_hits":23,"same_day_multi":6,"observed_pct":38.4615,"mature_pct":38.4615,"panel_pct":42.5926},{"segment":"all","period":"2011-09","horizon":90,"buyers":299,"observed_hits":140,"eligible":54,"hits":29,"panel":54,"panel_hits":29,"same_day_multi":6,"observed_pct":46.8227,"mature_pct":53.7037,"panel_pct":53.7037},{"segment":"all","period":"2011-10","horizon":30,"buyers":357,"observed_hits":73,"eligible":357,"hits":73,"panel":0,"panel_hits":null,"same_day_multi":15,"observed_pct":20.4482,"mature_pct":20.4482,"panel_pct":null},{"segment":"all","period":"2011-10","horizon":60,"buyers":357,"observed_hits":111,"eligible":105,"hits":34,"panel":0,"panel_hits":null,"same_day_multi":15,"observed_pct":31.0924,"mature_pct":32.381,"panel_pct":null},{"segment":"all","period":"2011-10","horizon":90,"buyers":357,"observed_hits":113,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":15,"observed_pct":31.6527,"mature_pct":null,"panel_pct":null},{"segment":"all","period":"2011-11","horizon":30,"buyers":323,"observed_hits":60,"eligible":93,"hits":22,"panel":0,"panel_hits":null,"same_day_multi":20,"observed_pct":18.5759,"mature_pct":23.6559,"panel_pct":null},{"segment":"all","period":"2011-11","horizon":60,"buyers":323,"observed_hits":67,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":20,"observed_pct":20.743,"mature_pct":null,"panel_pct":null},{"segment":"all","period":"2011-11","horizon":90,"buyers":323,"observed_hits":67,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":20,"observed_pct":20.743,"mature_pct":null,"panel_pct":null},{"segment":"all","period":"2011-12","horizon":30,"buyers":40,"observed_hits":0,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":1,"observed_pct":0.0,"mature_pct":null,"panel_pct":null},{"segment":"all","period":"2011-12","horizon":60,"buyers":40,"observed_hits":0,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":1,"observed_pct":0.0,"mature_pct":null,"panel_pct":null},{"segment":"all","period":"2011-12","horizon":90,"buyers":40,"observed_hits":0,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":1,"observed_pct":0.0,"mature_pct":null,"panel_pct":null},{"segment":"all","period":"total","horizon":30,"buyers":4333,"observed_hits":797,"eligible":4063,"hits":759,"panel":3368,"panel_hits":627,"same_day_multi":213,"observed_pct":18.3937,"mature_pct":18.6808,"panel_pct":18.6164},{"segment":"all","period":"total","horizon":60,"buyers":4333,"observed_hits":1438,"eligible":3718,"hits":1294,"panel":3368,"panel_hits":1168,"same_day_multi":213,"observed_pct":33.1872,"mature_pct":34.8037,"panel_pct":34.6793},{"segment":"all","period":"total","horizon":90,"buyers":4333,"observed_hits":1814,"eligible":3368,"hits":1523,"panel":3368,"panel_hits":1523,"same_day_multi":213,"observed_pct":41.8648,"mature_pct":45.2197,"panel_pct":45.2197},{"segment":"other","period":"2010-12","horizon":30,"buyers":70,"observed_hits":23,"eligible":70,"hits":23,"panel":70,"panel_hits":23,"same_day_multi":4,"observed_pct":32.8571,"mature_pct":32.8571,"panel_pct":32.8571},{"segment":"other","period":"2010-12","horizon":60,"buyers":70,"observed_hits":46,"eligible":70,"hits":46,"panel":70,"panel_hits":46,"same_day_multi":4,"observed_pct":65.7143,"mature_pct":65.7143,"panel_pct":65.7143},{"segment":"other","period":"2010-12","horizon":90,"buyers":70,"observed_hits":51,"eligible":70,"hits":51,"panel":70,"panel_hits":51,"same_day_multi":4,"observed_pct":72.8571,"mature_pct":72.8571,"panel_pct":72.8571},{"segment":"other","period":"2011-01","horizon":30,"buyers":59,"observed_hits":14,"eligible":59,"hits":14,"panel":59,"panel_hits":14,"same_day_multi":1,"observed_pct":23.7288,"mature_pct":23.7288,"panel_pct":23.7288},{"segment":"other","period":"2011-01","horizon":60,"buyers":59,"observed_hits":24,"eligible":59,"hits":24,"panel":59,"panel_hits":24,"same_day_multi":1,"observed_pct":40.678,"mature_pct":40.678,"panel_pct":40.678},{"segment":"other","period":"2011-01","horizon":90,"buyers":59,"observed_hits":28,"eligible":59,"hits":28,"panel":59,"panel_hits":28,"same_day_multi":1,"observed_pct":47.4576,"mature_pct":47.4576,"panel_pct":47.4576},{"segment":"other","period":"2011-02","horizon":30,"buyers":40,"observed_hits":5,"eligible":40,"hits":5,"panel":40,"panel_hits":5,"same_day_multi":1,"observed_pct":12.5,"mature_pct":12.5,"panel_pct":12.5},{"segment":"other","period":"2011-02","horizon":60,"buyers":40,"observed_hits":10,"eligible":40,"hits":10,"panel":40,"panel_hits":10,"same_day_multi":1,"observed_pct":25.0,"mature_pct":25.0,"panel_pct":25.0},{"segment":"other","period":"2011-02","horizon":90,"buyers":40,"observed_hits":17,"eligible":40,"hits":17,"panel":40,"panel_hits":17,"same_day_multi":1,"observed_pct":42.5,"mature_pct":42.5,"panel_pct":42.5},{"segment":"other","period":"2011-03","horizon":30,"buyers":33,"observed_hits":4,"eligible":33,"hits":4,"panel":33,"panel_hits":4,"same_day_multi":2,"observed_pct":12.1212,"mature_pct":12.1212,"panel_pct":12.1212},{"segment":"other","period":"2011-03","horizon":60,"buyers":33,"observed_hits":5,"eligible":33,"hits":5,"panel":33,"panel_hits":5,"same_day_multi":2,"observed_pct":15.1515,"mature_pct":15.1515,"panel_pct":15.1515},{"segment":"other","period":"2011-03","horizon":90,"buyers":33,"observed_hits":10,"eligible":33,"hits":10,"panel":33,"panel_hits":10,"same_day_multi":2,"observed_pct":30.303,"mature_pct":30.303,"panel_pct":30.303},{"segment":"other","period":"2011-04","horizon":30,"buyers":23,"observed_hits":3,"eligible":23,"hits":3,"panel":23,"panel_hits":3,"same_day_multi":0,"observed_pct":13.0435,"mature_pct":13.0435,"panel_pct":13.0435},{"segment":"other","period":"2011-04","horizon":60,"buyers":23,"observed_hits":8,"eligible":23,"hits":8,"panel":23,"panel_hits":8,"same_day_multi":0,"observed_pct":34.7826,"mature_pct":34.7826,"panel_pct":34.7826},{"segment":"other","period":"2011-04","horizon":90,"buyers":23,"observed_hits":8,"eligible":23,"hits":8,"panel":23,"panel_hits":8,"same_day_multi":0,"observed_pct":34.7826,"mature_pct":34.7826,"panel_pct":34.7826},{"segment":"other","period":"2011-05","horizon":30,"buyers":28,"observed_hits":3,"eligible":28,"hits":3,"panel":28,"panel_hits":3,"same_day_multi":0,"observed_pct":10.7143,"mature_pct":10.7143,"panel_pct":10.7143},{"segment":"other","period":"2011-05","horizon":60,"buyers":28,"observed_hits":10,"eligible":28,"hits":10,"panel":28,"panel_hits":10,"same_day_multi":0,"observed_pct":35.7143,"mature_pct":35.7143,"panel_pct":35.7143},{"segment":"other","period":"2011-05","horizon":90,"buyers":28,"observed_hits":12,"eligible":28,"hits":12,"panel":28,"panel_hits":12,"same_day_multi":0,"observed_pct":42.8571,"mature_pct":42.8571,"panel_pct":42.8571},{"segment":"other","period":"2011-06","horizon":30,"buyers":28,"observed_hits":3,"eligible":28,"hits":3,"panel":28,"panel_hits":3,"same_day_multi":2,"observed_pct":10.7143,"mature_pct":10.7143,"panel_pct":10.7143},{"segment":"other","period":"2011-06","horizon":60,"buyers":28,"observed_hits":8,"eligible":28,"hits":8,"panel":28,"panel_hits":8,"same_day_multi":2,"observed_pct":28.5714,"mature_pct":28.5714,"panel_pct":28.5714},{"segment":"other","period":"2011-06","horizon":90,"buyers":28,"observed_hits":13,"eligible":28,"hits":13,"panel":28,"panel_hits":13,"same_day_multi":2,"observed_pct":46.4286,"mature_pct":46.4286,"panel_pct":46.4286},{"segment":"other","period":"2011-07","horizon":30,"buyers":19,"observed_hits":1,"eligible":19,"hits":1,"panel":19,"panel_hits":1,"same_day_multi":1,"observed_pct":5.2632,"mature_pct":5.2632,"panel_pct":5.2632},{"segment":"other","period":"2011-07","horizon":60,"buyers":19,"observed_hits":5,"eligible":19,"hits":5,"panel":19,"panel_hits":5,"same_day_multi":1,"observed_pct":26.3158,"mature_pct":26.3158,"panel_pct":26.3158},{"segment":"other","period":"2011-07","horizon":90,"buyers":19,"observed_hits":6,"eligible":19,"hits":6,"panel":19,"panel_hits":6,"same_day_multi":1,"observed_pct":31.5789,"mature_pct":31.5789,"panel_pct":31.5789},{"segment":"other","period":"2011-08","horizon":30,"buyers":28,"observed_hits":2,"eligible":28,"hits":2,"panel":28,"panel_hits":2,"same_day_multi":0,"observed_pct":7.1429,"mature_pct":7.1429,"panel_pct":7.1429},{"segment":"other","period":"2011-08","horizon":60,"buyers":28,"observed_hits":7,"eligible":28,"hits":7,"panel":28,"panel_hits":7,"same_day_multi":0,"observed_pct":25.0,"mature_pct":25.0,"panel_pct":25.0},{"segment":"other","period":"2011-08","horizon":90,"buyers":28,"observed_hits":11,"eligible":28,"hits":11,"panel":28,"panel_hits":11,"same_day_multi":0,"observed_pct":39.2857,"mature_pct":39.2857,"panel_pct":39.2857},{"segment":"other","period":"2011-09","horizon":30,"buyers":23,"observed_hits":2,"eligible":23,"hits":2,"panel":7,"panel_hits":1,"same_day_multi":0,"observed_pct":8.6957,"mature_pct":8.6957,"panel_pct":14.2857},{"segment":"other","period":"2011-09","horizon":60,"buyers":23,"observed_hits":8,"eligible":23,"hits":8,"panel":7,"panel_hits":3,"same_day_multi":0,"observed_pct":34.7826,"mature_pct":34.7826,"panel_pct":42.8571},{"segment":"other","period":"2011-09","horizon":90,"buyers":23,"observed_hits":10,"eligible":7,"hits":5,"panel":7,"panel_hits":5,"same_day_multi":0,"observed_pct":43.4783,"mature_pct":71.4286,"panel_pct":71.4286},{"segment":"other","period":"2011-10","horizon":30,"buyers":34,"observed_hits":2,"eligible":34,"hits":2,"panel":0,"panel_hits":null,"same_day_multi":2,"observed_pct":5.8824,"mature_pct":5.8824,"panel_pct":null},{"segment":"other","period":"2011-10","horizon":60,"buyers":34,"observed_hits":10,"eligible":9,"hits":4,"panel":0,"panel_hits":null,"same_day_multi":2,"observed_pct":29.4118,"mature_pct":44.4444,"panel_pct":null},{"segment":"other","period":"2011-10","horizon":90,"buyers":34,"observed_hits":10,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":2,"observed_pct":29.4118,"mature_pct":null,"panel_pct":null},{"segment":"other","period":"2011-11","horizon":30,"buyers":26,"observed_hits":3,"eligible":4,"hits":0,"panel":0,"panel_hits":null,"same_day_multi":0,"observed_pct":11.5385,"mature_pct":0.0,"panel_pct":null},{"segment":"other","period":"2011-11","horizon":60,"buyers":26,"observed_hits":3,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":0,"observed_pct":11.5385,"mature_pct":null,"panel_pct":null},{"segment":"other","period":"2011-11","horizon":90,"buyers":26,"observed_hits":3,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":0,"observed_pct":11.5385,"mature_pct":null,"panel_pct":null},{"segment":"other","period":"2011-12","horizon":30,"buyers":6,"observed_hits":0,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":0,"observed_pct":0.0,"mature_pct":null,"panel_pct":null},{"segment":"other","period":"2011-12","horizon":60,"buyers":6,"observed_hits":0,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":0,"observed_pct":0.0,"mature_pct":null,"panel_pct":null},{"segment":"other","period":"2011-12","horizon":90,"buyers":6,"observed_hits":0,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":0,"observed_pct":0.0,"mature_pct":null,"panel_pct":null},{"segment":"other","period":"total","horizon":30,"buyers":417,"observed_hits":65,"eligible":389,"hits":62,"panel":335,"panel_hits":59,"same_day_multi":13,"observed_pct":15.5875,"mature_pct":15.9383,"panel_pct":17.6119},{"segment":"other","period":"total","horizon":60,"buyers":417,"observed_hits":144,"eligible":360,"hits":135,"panel":335,"panel_hits":126,"same_day_multi":13,"observed_pct":34.5324,"mature_pct":37.5,"panel_pct":37.6119},{"segment":"other","period":"total","horizon":90,"buyers":417,"observed_hits":179,"eligible":335,"hits":161,"panel":335,"panel_hits":161,"same_day_multi":13,"observed_pct":42.9257,"mature_pct":48.0597,"panel_pct":48.0597},{"segment":"uk","period":"2010-12","horizon":30,"buyers":814,"observed_hits":247,"eligible":814,"hits":247,"panel":814,"panel_hits":247,"same_day_multi":75,"observed_pct":30.344,"mature_pct":30.344,"panel_pct":30.344},{"segment":"uk","period":"2010-12","horizon":60,"buyers":814,"observed_hits":388,"eligible":814,"hits":388,"panel":814,"panel_hits":388,"same_day_multi":75,"observed_pct":47.6658,"mature_pct":47.6658,"panel_pct":47.6658},{"segment":"uk","period":"2010-12","horizon":90,"buyers":814,"observed_hits":460,"eligible":814,"hits":460,"panel":814,"panel_hits":460,"same_day_multi":75,"observed_pct":56.5111,"mature_pct":56.5111,"panel_pct":56.5111},{"segment":"uk","period":"2011-01","horizon":30,"buyers":357,"observed_hits":59,"eligible":357,"hits":59,"panel":357,"panel_hits":59,"same_day_multi":13,"observed_pct":16.5266,"mature_pct":16.5266,"panel_pct":16.5266},{"segment":"uk","period":"2011-01","horizon":60,"buyers":357,"observed_hits":120,"eligible":357,"hits":120,"panel":357,"panel_hits":120,"same_day_multi":13,"observed_pct":33.6134,"mature_pct":33.6134,"panel_pct":33.6134},{"segment":"uk","period":"2011-01","horizon":90,"buyers":357,"observed_hits":168,"eligible":357,"hits":168,"panel":357,"panel_hits":168,"same_day_multi":13,"observed_pct":47.0588,"mature_pct":47.0588,"panel_pct":47.0588},{"segment":"uk","period":"2011-02","horizon":30,"buyers":340,"observed_hits":46,"eligible":340,"hits":46,"panel":340,"panel_hits":46,"same_day_multi":8,"observed_pct":13.5294,"mature_pct":13.5294,"panel_pct":13.5294},{"segment":"uk","period":"2011-02","horizon":60,"buyers":340,"observed_hits":102,"eligible":340,"hits":102,"panel":340,"panel_hits":102,"same_day_multi":8,"observed_pct":30.0,"mature_pct":30.0,"panel_pct":30.0},{"segment":"uk","period":"2011-02","horizon":90,"buyers":340,"observed_hits":146,"eligible":340,"hits":146,"panel":340,"panel_hits":146,"same_day_multi":8,"observed_pct":42.9412,"mature_pct":42.9412,"panel_pct":42.9412},{"segment":"uk","period":"2011-03","horizon":30,"buyers":419,"observed_hits":51,"eligible":419,"hits":51,"panel":419,"panel_hits":51,"same_day_multi":20,"observed_pct":12.1718,"mature_pct":12.1718,"panel_pct":12.1718},{"segment":"uk","period":"2011-03","horizon":60,"buyers":419,"observed_hits":107,"eligible":419,"hits":107,"panel":419,"panel_hits":107,"same_day_multi":20,"observed_pct":25.537,"mature_pct":25.537,"panel_pct":25.537},{"segment":"uk","period":"2011-03","horizon":90,"buyers":419,"observed_hits":164,"eligible":419,"hits":164,"panel":419,"panel_hits":164,"same_day_multi":20,"observed_pct":39.1408,"mature_pct":39.1408,"panel_pct":39.1408},{"segment":"uk","period":"2011-04","horizon":30,"buyers":277,"observed_hits":40,"eligible":277,"hits":40,"panel":277,"panel_hits":40,"same_day_multi":8,"observed_pct":14.4404,"mature_pct":14.4404,"panel_pct":14.4404},{"segment":"uk","period":"2011-04","horizon":60,"buyers":277,"observed_hits":93,"eligible":277,"hits":93,"panel":277,"panel_hits":93,"same_day_multi":8,"observed_pct":33.574,"mature_pct":33.574,"panel_pct":33.574},{"segment":"uk","period":"2011-04","horizon":90,"buyers":277,"observed_hits":112,"eligible":277,"hits":112,"panel":277,"panel_hits":112,"same_day_multi":8,"observed_pct":40.4332,"mature_pct":40.4332,"panel_pct":40.4332},{"segment":"uk","period":"2011-05","horizon":30,"buyers":256,"observed_hits":32,"eligible":256,"hits":32,"panel":256,"panel_hits":32,"same_day_multi":19,"observed_pct":12.5,"mature_pct":12.5,"panel_pct":12.5},{"segment":"uk","period":"2011-05","horizon":60,"buyers":256,"observed_hits":65,"eligible":256,"hits":65,"panel":256,"panel_hits":65,"same_day_multi":19,"observed_pct":25.3906,"mature_pct":25.3906,"panel_pct":25.3906},{"segment":"uk","period":"2011-05","horizon":90,"buyers":256,"observed_hits":82,"eligible":256,"hits":82,"panel":256,"panel_hits":82,"same_day_multi":19,"observed_pct":32.0313,"mature_pct":32.0313,"panel_pct":32.0313},{"segment":"uk","period":"2011-06","horizon":30,"buyers":214,"observed_hits":31,"eligible":214,"hits":31,"panel":214,"panel_hits":31,"same_day_multi":6,"observed_pct":14.486,"mature_pct":14.486,"panel_pct":14.486},{"segment":"uk","period":"2011-06","horizon":60,"buyers":214,"observed_hits":54,"eligible":214,"hits":54,"panel":214,"panel_hits":54,"same_day_multi":6,"observed_pct":25.2336,"mature_pct":25.2336,"panel_pct":25.2336},{"segment":"uk","period":"2011-06","horizon":90,"buyers":214,"observed_hits":76,"eligible":214,"hits":76,"panel":214,"panel_hits":76,"same_day_multi":6,"observed_pct":35.514,"mature_pct":35.514,"panel_pct":35.514},{"segment":"uk","period":"2011-07","horizon":30,"buyers":168,"observed_hits":33,"eligible":168,"hits":33,"panel":168,"panel_hits":33,"same_day_multi":7,"observed_pct":19.6429,"mature_pct":19.6429,"panel_pct":19.6429},{"segment":"uk","period":"2011-07","horizon":60,"buyers":168,"observed_hits":54,"eligible":168,"hits":54,"panel":168,"panel_hits":54,"same_day_multi":7,"observed_pct":32.1429,"mature_pct":32.1429,"panel_pct":32.1429},{"segment":"uk","period":"2011-07","horizon":90,"buyers":168,"observed_hits":67,"eligible":168,"hits":67,"panel":168,"panel_hits":67,"same_day_multi":7,"observed_pct":39.881,"mature_pct":39.881,"panel_pct":39.881},{"segment":"uk","period":"2011-08","horizon":30,"buyers":141,"observed_hits":18,"eligible":141,"hits":18,"panel":141,"panel_hits":18,"same_day_multi":4,"observed_pct":12.766,"mature_pct":12.766,"panel_pct":12.766},{"segment":"uk","period":"2011-08","horizon":60,"buyers":141,"observed_hits":39,"eligible":141,"hits":39,"panel":141,"panel_hits":39,"same_day_multi":4,"observed_pct":27.6596,"mature_pct":27.6596,"panel_pct":27.6596},{"segment":"uk","period":"2011-08","horizon":90,"buyers":141,"observed_hits":63,"eligible":141,"hits":63,"panel":141,"panel_hits":63,"same_day_multi":4,"observed_pct":44.6809,"mature_pct":44.6809,"panel_pct":44.6809},{"segment":"uk","period":"2011-09","horizon":30,"buyers":276,"observed_hits":47,"eligible":276,"hits":47,"panel":47,"panel_hits":11,"same_day_multi":6,"observed_pct":17.029,"mature_pct":17.029,"panel_pct":23.4043},{"segment":"uk","period":"2011-09","horizon":60,"buyers":276,"observed_hits":107,"eligible":276,"hits":107,"panel":47,"panel_hits":20,"same_day_multi":6,"observed_pct":38.7681,"mature_pct":38.7681,"panel_pct":42.5532},{"segment":"uk","period":"2011-09","horizon":90,"buyers":276,"observed_hits":130,"eligible":47,"hits":24,"panel":47,"panel_hits":24,"same_day_multi":6,"observed_pct":47.1014,"mature_pct":51.0638,"panel_pct":51.0638},{"segment":"uk","period":"2011-10","horizon":30,"buyers":323,"observed_hits":71,"eligible":323,"hits":71,"panel":0,"panel_hits":null,"same_day_multi":13,"observed_pct":21.9814,"mature_pct":21.9814,"panel_pct":null},{"segment":"uk","period":"2011-10","horizon":60,"buyers":323,"observed_hits":101,"eligible":96,"hits":30,"panel":0,"panel_hits":null,"same_day_multi":13,"observed_pct":31.2693,"mature_pct":31.25,"panel_pct":null},{"segment":"uk","period":"2011-10","horizon":90,"buyers":323,"observed_hits":103,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":13,"observed_pct":31.8885,"mature_pct":null,"panel_pct":null},{"segment":"uk","period":"2011-11","horizon":30,"buyers":297,"observed_hits":57,"eligible":89,"hits":22,"panel":0,"panel_hits":null,"same_day_multi":20,"observed_pct":19.1919,"mature_pct":24.7191,"panel_pct":null},{"segment":"uk","period":"2011-11","horizon":60,"buyers":297,"observed_hits":64,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":20,"observed_pct":21.5488,"mature_pct":null,"panel_pct":null},{"segment":"uk","period":"2011-11","horizon":90,"buyers":297,"observed_hits":64,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":20,"observed_pct":21.5488,"mature_pct":null,"panel_pct":null},{"segment":"uk","period":"2011-12","horizon":30,"buyers":34,"observed_hits":0,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":1,"observed_pct":0.0,"mature_pct":null,"panel_pct":null},{"segment":"uk","period":"2011-12","horizon":60,"buyers":34,"observed_hits":0,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":1,"observed_pct":0.0,"mature_pct":null,"panel_pct":null},{"segment":"uk","period":"2011-12","horizon":90,"buyers":34,"observed_hits":0,"eligible":0,"hits":null,"panel":0,"panel_hits":null,"same_day_multi":1,"observed_pct":0.0,"mature_pct":null,"panel_pct":null},{"segment":"uk","period":"total","horizon":30,"buyers":3916,"observed_hits":732,"eligible":3674,"hits":697,"panel":3033,"panel_hits":568,"same_day_multi":200,"observed_pct":18.6925,"mature_pct":18.9711,"panel_pct":18.7273},{"segment":"uk","period":"total","horizon":60,"buyers":3916,"observed_hits":1294,"eligible":3358,"hits":1159,"panel":3033,"panel_hits":1042,"same_day_multi":200,"observed_pct":33.0439,"mature_pct":34.5146,"panel_pct":34.3554},{"segment":"uk","period":"total","horizon":90,"buyers":3916,"observed_hits":1635,"eligible":3033,"hits":1362,"panel":3033,"panel_hits":1362,"same_day_multi":200,"observed_pct":41.7518,"mature_pct":44.906,"panel_pct":44.906}]};
+"use strict";
+const $ = id => document.getElementById(id);
+const n = x => x.toLocaleString("zh-CN");
+const pct = x => x == null ? "—" : x.toFixed(2) + "%";
+const kpi = (title, value, note) => "<div><span>" + title + "</span><b>" + value + "</b><small>" + note + "</small></div>";
+const bar = (val, kind) => '<div class="track ' + (val == null ? 'empty' : '') + '"><i class="' + kind + '" style="width:' + (val || 0) + '%"></i></div>';
+let horizon = 90;
+
+function render() {
+  const group = data.cohorts.filter(r => r.segment === $("market").value);
+  const total = group.find(r => r.period === "total" && r.horizon === horizon);
+  const months = group.filter(r => r.period !== "total" && r.horizon === horizon);
+  const gap = 100 * (total.hits / total.eligible - total.observed_hits / total.buyers);
+  const delta = (gap >= 0 ? "+" : "−") + Math.abs(gap).toFixed(2);
+  const missing = total.buyers - total.eligible;
+  $("summary").innerHTML = [
+    kpi("满 " + horizon + " 天的顾客复购率", pct(total.mature_pct), n(total.hits) + " 人复购 / " + n(total.eligible) + " 人满期"),
+    kpi("全部顾客复购率", pct(total.observed_pct), n(total.observed_hits) + " 人复购 / " + n(total.buyers) + " 人"),
+    kpi("两种口径相差", delta + '<em> 个百分点</em>', n(missing) + " 人观察期未满")
+  ].join("");
+  $("context").textContent = "首购后第 1 到第 " + horizon + " 天再次购买即计入。右侧依次是满期复购率和满期人数。";
+  $("chart").innerHTML = months.map(r => {
+    const partial = r.eligible > 0 && r.eligible < r.buyers;
+    return '<div class="month"><span>' + r.period + (partial ? "*" : "") +
+      '</span><div class="pair">' + bar(r.mature_pct, "full") + bar(r.observed_pct, "all") +
+      '</div><strong>' + pct(r.mature_pct) + '</strong><span class="count">' + n(r.eligible) + ' 人</span></div>';
+  }).join("");
+  $("audit").innerHTML = months.map(r =>
+    "<tr><td>" + r.period + "</td><td>" + n(r.buyers) + "</td><td>" + n(r.observed_hits) +
+    "</td><td>" + n(r.eligible) + "</td><td>" + (r.hits ?? "—") + '</td><td class="mark">' + pct(r.mature_pct) + "</td></tr>"
+  ).join("");
+  $("takeaway").innerHTML = "<strong>这 " + Math.abs(gap).toFixed(2) + " 个百分点怎么来的？</strong> " +
+    n(missing) + " 人尚未满 " + horizon + " 天，其中 " + n(total.observed_hits - total.hits) +
+    " 人已经复购。计算满期指标时，需要把这一组同时移出分子和分母。差值以未四舍五入的比例计算。两组顾客的构成也随之改变，不能解读为运营带来的提升。";
+  const panel = group.filter(r => r.period === "total");
+  $("panelText").textContent = "固定跟踪满 90 天的 " + n(total.panel) + " 人，避免随时间窗口切换样本。每个区间仅计入首次复购。";
+  $("panel").innerHTML = panel.map((r, i) =>
+    '<div class="slice"><span>' + (i*30+1) + '–' + r.horizon + ' 天</span><b>' +
+    n(r.panel_hits - (i > 0 ? panel[i-1].panel_hits : 0)) + ' 人</b><small>累计 ' + pct(r.panel_pct) + '</small></div>'
+  ).join("");
+  $("action").textContent = "运营建议　按相同观察期比较各批顾客。若要验证提前提醒能否促成复购，可将第 30 天尚未复购的顾客随机分组，比较第 60 天的累计复购率。";
+}
+
+const steps = {incomplete_day:"剔除最后一个不完整交易日", cancellation:"剔除取消单", non_positive:"剔除非正单价或数量", unknown_customer:"剔除无顾客编号的记录", non_standard_sku:"剔除不符合规则的商品码", kept:"保留有效商品行"};
+const g = data.grain[0];
+$("grain").textContent = "逐行按顺序匹配，每行只归入一类。" + n(g.raw_lines) + " 行交易 → " + n(g.kept_lines) + " 行有效商品 → " + n(g.invoices) + " 张发票 → " + n(g.purchase_days) + " 个顾客购买日 → " + n(g.buyers) + " 位顾客。";
+$("cleaning").innerHTML = Object.entries(steps).map(([key, label]) => {
+  const count = data.line_audit.find(r => r.reason === key).line_count;
+  return "<tr><td>" + label + "</td><td>" + n(count) + "</td><td>" + pct(100 * count / g.raw_lines) + "</td></tr>";
+}).join("");
+document.querySelectorAll("[data-h]").forEach(button => button.addEventListener("click", () => {
+  horizon = Number(button.dataset.h);
+  document.querySelectorAll("[data-h]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+  render();
+}));
+$("market").addEventListener("change", render);
+render();
+
+</script>
+</body>
+</html>

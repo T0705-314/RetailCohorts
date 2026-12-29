@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>零售顾客复购率，到底该怎么算？ · T0705-314</title>
+<meta name="description" content="切换观察窗口和市场，用 541,909 行交易记录核对复购率的分子与分母。">
+<style>
+__STYLE__
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="作品导航">
+  <a class="home" href="https://t0705-314.github.io/T0705-314/"><svg aria-hidden="true" viewBox="0 0 20 20" class="logo"><path d="M0 11h5v8H0zM7 5h5v14H7zM14 0h5v19h-5z"/></svg><span class="id">T0705-314</span> 作品集</a>
+  <div><a href="https://github.com/T0705-314/RetailCohorts/tree/main/results">结果表 ↗</a><a href="https://github.com/T0705-314/RetailCohorts">源代码 ↗</a></div>
+</nav>
+<header>
+<p class="kicker">01 &nbsp;/&nbsp; Retail analytics &nbsp; + &nbsp; SQL</p>
+<h1>顾客还没来得及复购，该怎么算？</h1>
+<p>一张订单可能有多行商品，一个顾客也可能在同一天拆单。先合并到购买日，再比较不同观察时长下的复购率。</p>
+</header>
+<main>
+<div class="tools">
+ <div class="tabs" role="group" aria-label="复购观察窗口">
+  <button data-h="30" aria-pressed="false">30 天</button>
+  <button data-h="60" aria-pressed="false">60 天</button>
+  <button data-h="90" aria-pressed="true">90 天</button>
+ </div>
+ <label>首购市场　<select id="market"><option value="all">全部市场</option><option value="uk">英国</option><option value="other">英国以外</option></select></label>
+</div>
+<div class="metrics" id="summary" aria-live="polite"></div>
+<section class="feature">
+ <div class="line"><h2 id="chartTitle">按首次购买月份比较复购率</h2>
+ <div class="legend"><span style="--sample:var(--accent)">观察期完整</span><span style="--sample:#8097a6">全部顾客</span></div></div>
+ <p id="context"></p>
+ <figure>
+  <div id="chart" class="fig" role="img" aria-labelledby="chartTitle" aria-describedby="explainer"></div>
+  <figcaption id="explainer">条形从 0% 开始，满格为 100%。斜线代表该月没有顾客满观察期。星号表示仅部分顾客符合条件。</figcaption>
+ </figure>
+ <details><summary>核对每月分子与分母</summary>
+  <div class="scroll"><table><thead><tr><th>首购月</th><th>全部人数</th><th>已观察复购</th><th>满期人数</th><th>满期内复购</th><th>满期复购率</th></tr></thead><tbody id="audit"></tbody></table></div>
+ </details>
+</section>
+<div class="tip" id="takeaway"></div>
+<section>
+ <h2>用同一组顾客比较 30、60 和 90 天</h2>
+ <p id="panelText"></p>
+ <div id="panel"></div>
+ <p id="action"></p>
+</section>
+<section class="grid">
+ <div><h3>如何认定一次购买？</h3><p>以顾客和自然日作为统计单位。只保留能识别顾客、数量和单价均为正、商品码前五位为数字的非取消发票行。退款不追溯冲销原单，因此衡量的是购买行为。</p></div>
+ <div><h3>能判断获客质量吗？</h3><p>这里只知道数据中第一次出现的购买日，更早的老客也可能被纳入。月度差异还受季节、市场和样本大小影响，不能单凭这张图评价营销效果。</p></div>
+</section>
+<details><summary>查看全部市场的数据清洗记录</summary>
+<p id="grain"></p>
+<div class="scroll"><table><thead><tr><th>判定顺序</th><th>交易行数</th><th>占原表</th></tr></thead><tbody id="cleaning"></tbody></table></div>
+</details>
+</main>
+<footer>
+<p>本报告使用 <a href="https://www.kaggle.com/datasets/carrie1/ecommerce-data">Kaggle E-Commerce Data</a>。原始数据为 D. Chen（2015）的 <a href="https://doi.org/10.24432/C5BW33">Online Retail</a>，由 UCI 发布，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用。原始交易覆盖 2010 年 12 月 1 日至 2011 年 12 月 9 日，最后一天记录不完整，统计截至 12 月 8 日。</p>
+<p>公开数据练习　<a href="https://github.com/T0705-314/RetailCohorts/tree/main/sql">查看 SQL 计算过程</a>　<a href="https://t0705-314.github.io/BikeDemandLab/">下一篇　共享单车需求预测 →</a></p>
+</footer>
+</div>
+<script>
+const data = __PAYLOAD__;
+__SCRIPT__
+</script>
+</body>
+</html>

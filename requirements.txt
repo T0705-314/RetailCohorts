@@ -1,0 +1,3 @@
+# No third-party packages needed for analysis or tests.
+# Optional only for verify_uci.py
+openpyxl==3.1.5

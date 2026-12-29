@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 924 240" role="img">
+<title>按各自观察期满的顾客计算复购率（条形范围 0–100%）</title><rect width="924" height="240" rx="12" fill="#f3f6f6"/>
+<g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" fill="#142d3b">
+<text x="28" y="42" font-size="22" font-weight="700">按各自观察期满的顾客计算复购率（条形范围 0–100%）</text>
+<text x="28" y="91" font-size="18">30 天复购率</text>
+<rect x="204" y="75" width="375" height="18" rx="3" fill="#dfe7e8"/>
+<rect x="204" y="75" width="70.05" height="18" rx="3" fill="#587788"/>
+<text x="695" y="92" font-size="21" font-weight="700" text-anchor="end">18.68%</text>
+<text x="891" y="91" font-size="17" text-anchor="end" fill="#465e6b">759 / 4,063 人</text>
+<text x="28" y="145" font-size="18">60 天复购率</text>
+<rect x="204" y="129" width="375" height="18" rx="3" fill="#dfe7e8"/>
+<rect x="204" y="129" width="130.51" height="18" rx="3" fill="#587788"/>
+<text x="695" y="146" font-size="21" font-weight="700" text-anchor="end">34.80%</text>
+<text x="891" y="145" font-size="17" text-anchor="end" fill="#465e6b">1,294 / 3,718 人</text>
+<text x="28" y="199" font-size="18">90 天复购率</text>
+<rect x="204" y="183" width="375" height="18" rx="3" fill="#dfe7e8"/>
+<rect x="204" y="183" width="169.57" height="18" rx="3" fill="#007265"/>
+<text x="695" y="200" font-size="21" font-weight="700" text-anchor="end">45.22%</text>
+<text x="891" y="199" font-size="17" text-anchor="end" fill="#465e6b">1,523 / 3,368 人</text>
+</g></svg>
